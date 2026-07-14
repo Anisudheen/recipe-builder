@@ -1,0 +1,119 @@
+{% extends 'recipes/base.html' %}
+{% block title %}Add Recipe - Recipe Builder{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm rb-form-card">
+        <div class="card-body p-4 p-md-5">
+          <h2 class="mb-1"><i class="bi bi-plus-circle text-rb-primary"></i> Add New Recipe</h2>
+          <p class="text-muted mb-4">Fill in the details below to add a recipe to your collection.</p>
+
+          <form method="post" enctype="multipart/form-data" novalidate id="recipeForm">
+            {% csrf_token %}
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Recipe Name <span class="text-danger">*</span></label>
+              {{ form.recipe_name }}
+              {% if form.recipe_name.errors %}<div class="text-danger small mt-1">{{ form.recipe_name.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Recipe Image</label>
+              {{ form.recipe_image }}
+              {% if form.recipe_image.errors %}<div class="text-danger small mt-1">{{ form.recipe_image.errors.0 }}</div>{% endif %}
+              <div class="mt-2">
+                <img id="imagePreview" src="#" alt="Image preview" class="img-fluid rounded d-none rb-preview-img">
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+                {{ form.category }}
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold">Difficulty <span class="text-danger">*</span></label>
+                {{ form.difficulty }}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Short Description</label>
+              {{ form.description }}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Ingredients <span class="text-danger">*</span></label>
+              {{ form.ingredients }}
+              {% if form.ingredients.errors %}<div class="text-danger small mt-1">{{ form.ingredients.errors.0 }}</div>{% endif %}
+              <div class="form-text">One ingredient per line.</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Preparation Steps <span class="text-danger">*</span></label>
+              {{ form.steps }}
+              {% if form.steps.errors %}<div class="text-danger small mt-1">{{ form.steps.errors.0 }}</div>{% endif %}
+              <div class="form-text">One step per line.</div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold">Cooking Time (minutes) <span class="text-danger">*</span></label>
+                {{ form.cooking_time }}
+                {% if form.cooking_time.errors %}<div class="text-danger small mt-1">{{ form.cooking_time.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold">Servings <span class="text-danger">*</span></label>
+                {{ form.servings }}
+                {% if form.servings.errors %}<div class="text-danger small mt-1">{{ form.servings.errors.0 }}</div>{% endif %}
+              </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+              <button type="submit" class="btn btn-rb-primary px-4"><i class="bi bi-check-circle"></i> Save Recipe</button>
+              <a href="{% url 'home' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Image preview before upload (vanilla JS)
+  document.addEventListener('DOMContentLoaded', function () {
+    const imageInput = document.getElementById('id_recipe_image');
+    const preview = document.getElementById('imagePreview');
+    if (imageInput) {
+      imageInput.addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function (evt) {
+            preview.src = evt.target.result;
+            preview.classList.remove('d-none');
+          };
+          reader.readAsDataURL(file);
+        } else {
+          preview.classList.add('d-none');
+        }
+      });
+    }
+    // Simple client-side validation feedback
+    const form = document.getElementById('recipeForm');
+    form.addEventListener('submit', function (e) {
+      if (!form.checkValidity()) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      form.classList.add('was-validated');
+    });
+  });
+</script>
+{% endblock %}

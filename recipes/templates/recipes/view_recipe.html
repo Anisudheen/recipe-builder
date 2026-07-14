@@ -1,0 +1,101 @@
+{% extends 'recipes/base.html' %}
+{% block title %}{{ recipe.recipe_name }} - Recipe Builder{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+      <li class="breadcrumb-item active">{{ recipe.recipe_name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <!-- Image + quick facts -->
+    <div class="col-lg-5">
+      {% if recipe.recipe_image %}
+        <img src="{{ recipe.recipe_image.url }}" alt="{{ recipe.recipe_name }}" class="img-fluid rounded shadow-sm rb-detail-img">
+      {% else %}
+        <div class="rb-detail-img rb-img-placeholder rounded d-flex align-items-center justify-content-center">
+          <i class="bi bi-image display-3 text-white-50"></i>
+        </div>
+      {% endif %}
+
+      <div class="card mt-4 shadow-sm">
+        <div class="card-body">
+          <h6 class="card-title text-uppercase text-muted small mb-3">Quick Facts</h6>
+          <ul class="list-unstyled mb-0 rb-quickfacts">
+            <li><i class="bi bi-tag"></i> Category: <strong>{{ recipe.get_category_display }}</strong></li>
+            <li><i class="bi bi-clock"></i> Cooking Time: <strong>{{ recipe.cooking_time }} minutes</strong></li>
+            <li><i class="bi bi-bar-chart"></i> Difficulty: <strong>{{ recipe.get_difficulty_display }}</strong></li>
+            <li><i class="bi bi-people"></i> Servings: <strong>{{ recipe.servings }}</strong></li>
+            <li><i class="bi bi-calendar3"></i> Created: <strong>{{ recipe.created_at|date:"M d, Y" }}</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mt-4">
+        <a href="{% url 'edit_recipe' recipe.pk %}" class="btn btn-rb-primary flex-fill">
+          <i class="bi bi-pencil-square"></i> Edit
+        </a>
+        <button type="button" class="btn btn-outline-danger flex-fill" data-bs-toggle="modal" data-bs-target="#deleteModal">
+          <i class="bi bi-trash"></i> Delete
+        </button>
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="col-lg-7">
+      <h1 class="mb-2">{{ recipe.recipe_name }}</h1>
+      {% if recipe.description %}
+        <p class="text-muted">{{ recipe.description }}</p>
+      {% endif %}
+
+      <div class="card shadow-sm mb-4">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-basket text-rb-primary"></i> Ingredients</h5>
+          <ul class="rb-ingredient-list">
+            {% for item in recipe.ingredients_list %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title"><i class="bi bi-list-ol text-rb-primary"></i> Preparation Steps</h5>
+          <ol class="rb-steps-list">
+            {% for step in recipe.steps_list %}
+              <li>{{ step }}</li>
+            {% endfor %}
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DELETE CONFIRMATION MODAL ============ -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteModalLabel"><i class="bi bi-exclamation-triangle text-danger"></i> Confirm Deletion</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete <strong>"{{ recipe.recipe_name }}"</strong>? This action cannot be undone.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <form method="post" action="{% url 'delete_recipe' recipe.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger"><i class="bi bi-trash"></i> Yes, Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

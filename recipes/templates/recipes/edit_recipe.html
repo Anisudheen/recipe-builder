@@ -1,0 +1,107 @@
+{% extends 'recipes/base.html' %}
+{% block title %}Edit {{ recipe.recipe_name }} - Recipe Builder{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="card shadow-sm rb-form-card">
+        <div class="card-body p-4 p-md-5">
+          <h2 class="mb-1"><i class="bi bi-pencil-square text-rb-primary"></i> Edit Recipe</h2>
+          <p class="text-muted mb-4">Update the details for "{{ recipe.recipe_name }}".</p>
+
+          <form method="post" enctype="multipart/form-data" novalidate id="recipeForm">
+            {% csrf_token %}
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Recipe Name <span class="text-danger">*</span></label>
+              {{ form.recipe_name }}
+              {% if form.recipe_name.errors %}<div class="text-danger small mt-1">{{ form.recipe_name.errors.0 }}</div>{% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Recipe Image</label>
+              {% if recipe.recipe_image %}
+                <div class="mb-2">
+                  <img src="{{ recipe.recipe_image.url }}" alt="{{ recipe.recipe_name }}" class="img-fluid rounded rb-preview-img" id="imagePreview">
+                </div>
+              {% else %}
+                <img id="imagePreview" src="#" alt="Image preview" class="img-fluid rounded d-none rb-preview-img">
+              {% endif %}
+              {{ form.recipe_image }}
+              <div class="form-text">Leave blank to keep the current image.</div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+                {{ form.category }}
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold">Difficulty <span class="text-danger">*</span></label>
+                {{ form.difficulty }}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Short Description</label>
+              {{ form.description }}
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Ingredients <span class="text-danger">*</span></label>
+              {{ form.ingredients }}
+              <div class="form-text">One ingredient per line.</div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Preparation Steps <span class="text-danger">*</span></label>
+              {{ form.steps }}
+              <div class="form-text">One step per line.</div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold">Cooking Time (minutes) <span class="text-danger">*</span></label>
+                {{ form.cooking_time }}
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-semibold">Servings <span class="text-danger">*</span></label>
+                {{ form.servings }}
+              </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+              <button type="submit" class="btn btn-rb-primary px-4"><i class="bi bi-check-circle"></i> Update Recipe</button>
+              <a href="{% url 'recipe_detail' recipe.pk %}" class="btn btn-outline-secondary px-4">Cancel</a>
+            </div>
+          </form>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const imageInput = document.getElementById('id_recipe_image');
+    const preview = document.getElementById('imagePreview');
+    if (imageInput) {
+      imageInput.addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function (evt) {
+            preview.src = evt.target.result;
+            preview.classList.remove('d-none');
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

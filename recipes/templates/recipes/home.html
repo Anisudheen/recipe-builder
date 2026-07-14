@@ -1,0 +1,143 @@
+{% extends 'recipes/base.html' %}
+{% load static %}
+
+{% block title %}Recipe Builder - All Recipes{% endblock %}
+
+{% block content %}
+
+<!-- ============ HERO ============ -->
+<section class="rb-hero text-white text-center py-5">
+  <div class="container">
+    <h1 class="display-5 fw-bold"><i class="bi bi-journal-richtext"></i> Discover &amp; Build Recipes</h1>
+    <p class="lead mb-0">Search, filter, and manage your favorite recipes all in one place.</p>
+  </div>
+</section>
+
+<div class="container my-4">
+
+  <!-- ============ SEARCH / FILTER / SORT BAR ============ -->
+  <form method="get" action="{% url 'home' %}" class="card rb-filter-card shadow-sm p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold">Search</label>
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+          <input type="text" name="q" value="{{ query }}" class="form-control"
+                 placeholder="Recipe name, ingredient, category...">
+        </div>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold">Category</label>
+        <select name="category" class="form-select">
+          <option value="">All</option>
+          {% for value, label in category_choices %}
+            <option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold">Difficulty</label>
+        <select name="difficulty" class="form-select">
+          <option value="">All</option>
+          {% for value, label in difficulty_choices %}
+            <option value="{{ value }}" {% if selected_difficulty == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold">Sort By</label>
+        <select name="sort" class="form-select">
+          <option value="latest" {% if selected_sort == 'latest' %}selected{% endif %}>Latest</option>
+          <option value="oldest" {% if selected_sort == 'oldest' %}selected{% endif %}>Oldest</option>
+          <option value="cooking_time" {% if selected_sort == 'cooking_time' %}selected{% endif %}>Cooking Time</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-2 d-grid">
+        <button type="submit" class="btn btn-rb-primary"><i class="bi bi-funnel"></i> Apply</button>
+      </div>
+    </div>
+    {% if query or selected_category or selected_difficulty %}
+      <div class="mt-2">
+        <a href="{% url 'home' %}" class="small text-decoration-none"><i class="bi bi-x-circle"></i> Clear all filters</a>
+      </div>
+    {% endif %}
+  </form>
+
+  <p class="text-muted mb-3">{{ total_count }} recipe{{ total_count|pluralize }} found</p>
+
+  <!-- ============ RECIPE CARDS ============ -->
+  {% if recipes %}
+  <div class="row g-4">
+    {% for recipe in recipes %}
+    <div class="col-12 col-sm-6 col-lg-4">
+      <div class="card h-100 rb-card shadow-sm">
+        {% if recipe.recipe_image %}
+          <img src="{{ recipe.recipe_image.url }}" class="card-img-top rb-card-img" alt="{{ recipe.recipe_name }}">
+        {% else %}
+          <div class="card-img-top rb-card-img rb-img-placeholder d-flex align-items-center justify-content-center">
+            <i class="bi bi-image fs-1 text-white-50"></i>
+          </div>
+        {% endif %}
+        <div class="card-body d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h5 class="card-title mb-0">{{ recipe.recipe_name }}</h5>
+            <span class="badge rb-badge-category">{{ recipe.get_category_display }}</span>
+          </div>
+          <p class="card-text text-muted small flex-grow-1">
+            {{ recipe.description|default:"No description provided."|truncatewords:16 }}
+          </p>
+          <div class="d-flex justify-content-between small text-muted mb-3">
+            <span><i class="bi bi-clock"></i> {{ recipe.cooking_time }} min</span>
+            <span><i class="bi bi-bar-chart"></i> {{ recipe.get_difficulty_display }}</span>
+            <span><i class="bi bi-people"></i> {{ recipe.servings }}</span>
+          </div>
+          <a href="{% url 'recipe_detail' recipe.pk %}" class="btn btn-rb-primary btn-sm mt-auto">
+            View Recipe <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ============ PAGINATION ============ -->
+  {% if page_obj.paginator.num_pages > 1 %}
+  <nav class="mt-5" aria-label="Recipe pagination">
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page=1{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_difficulty %}&difficulty={{ selected_difficulty }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}">&laquo; First</a>
+        </li>
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_difficulty %}&difficulty={{ selected_difficulty }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}">Prev</a>
+        </li>
+      {% endif %}
+
+      <li class="page-item active"><span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span></li>
+
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_difficulty %}&difficulty={{ selected_difficulty }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}">Next</a>
+        </li>
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}{% if selected_difficulty %}&difficulty={{ selected_difficulty }}{% endif %}{% if selected_sort %}&sort={{ selected_sort }}{% endif %}">Last &raquo;</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <!-- ============ EMPTY STATE ============ -->
+  <div class="text-center py-5">
+    <i class="bi bi-emoji-frown display-1 text-muted"></i>
+    <h4 class="mt-3">No recipes found</h4>
+    <p class="text-muted">Try adjusting your search or filters, or add a new recipe.</p>
+    <a href="{% url 'add_recipe' %}" class="btn btn-rb-primary mt-2">
+      <i class="bi bi-plus-circle"></i> Add Your First Recipe
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

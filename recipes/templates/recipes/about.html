@@ -1,0 +1,26 @@
+{% extends 'recipes/base.html' %}
+{% block title %}About - Recipe Builder{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 text-center">
+      <i class="bi bi-egg-fried display-1 text-rb-primary"></i>
+      <h1 class="mt-3">About Recipe Builder</h1>
+      <p class="lead text-muted">
+        Recipe Builder is a simple, modern web application that lets you create, organize,
+        and share your favorite recipes — all in one place.
+      </p>
+      <p class="text-muted">
+        Built with Django, MySQL, Bootstrap 5, and vanilla JavaScript, this app demonstrates
+        a complete CRUD workflow: adding recipes with images, searching and filtering your
+        collection, sorting by cooking time, and managing everything through a clean, responsive
+        interface.
+      </p>
+      <a href="{% url 'add_recipe' %}" class="btn btn-rb-primary mt-3">
+        <i class="bi bi-plus-circle"></i> Start Adding Recipes
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

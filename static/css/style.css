@@ -1,0 +1,149 @@
+/* ================================================
+   Recipe Builder - Custom Styles
+   ================================================ */
+
+:root {
+  --rb-primary: #e8642c;
+  --rb-primary-dark: #c94f1e;
+  --rb-accent: #2f9e44;
+  --rb-dark: #2b2118;
+  --rb-cream: #fff8f0;
+}
+
+body {
+  background-color: var(--rb-cream);
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: #3a2e26;
+}
+
+/* ---------- Navbar ---------- */
+.rb-navbar {
+  background: linear-gradient(90deg, var(--rb-dark), #4a3626);
+}
+
+.rb-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.85);
+  font-weight: 500;
+}
+
+.rb-navbar .nav-link:hover {
+  color: #fff;
+}
+
+.btn-rb-accent {
+  background-color: var(--rb-accent);
+  color: #fff;
+  border: none;
+}
+
+.btn-rb-accent:hover {
+  background-color: #257236;
+  color: #fff;
+}
+
+/* ---------- Buttons ---------- */
+.btn-rb-primary {
+  background-color: var(--rb-primary);
+  border: none;
+  color: #fff;
+  font-weight: 500;
+}
+
+.btn-rb-primary:hover {
+  background-color: var(--rb-primary-dark);
+  color: #fff;
+}
+
+.text-rb-primary {
+  color: var(--rb-primary) !important;
+}
+
+/* ---------- Hero ---------- */
+.rb-hero {
+  background: linear-gradient(135deg, var(--rb-primary), #f2994a);
+}
+
+/* ---------- Filter Bar ---------- */
+.rb-filter-card {
+  border: none;
+  border-radius: 0.75rem;
+}
+
+/* ---------- Recipe Cards ---------- */
+.rb-card {
+  border: none;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rb-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.12) !important;
+}
+
+.rb-card-img {
+  height: 190px;
+  object-fit: cover;
+}
+
+.rb-img-placeholder {
+  background: linear-gradient(135deg, #d6a06a, #8c5a3c);
+  height: 190px;
+}
+
+.rb-badge-category {
+  background-color: var(--rb-accent);
+  font-weight: 500;
+}
+
+/* ---------- Forms ---------- */
+.rb-form-card {
+  border: none;
+  border-radius: 1rem;
+}
+
+.rb-preview-img {
+  max-height: 260px;
+  object-fit: cover;
+  width: 100%;
+}
+
+/* ---------- Detail Page ---------- */
+.rb-detail-img {
+  width: 100%;
+  height: 340px;
+  object-fit: cover;
+}
+
+.rb-quickfacts li {
+  padding: 0.35rem 0;
+  border-bottom: 1px dashed #eee;
+}
+
+.rb-quickfacts li:last-child {
+  border-bottom: none;
+}
+
+.rb-ingredient-list li,
+.rb-steps-list li {
+  padding: 0.35rem 0;
+  line-height: 1.5;
+}
+
+/* ---------- Footer ---------- */
+.rb-footer {
+  background-color: var(--rb-dark);
+  color: #fff;
+}
+
+/* ---------- Pagination ---------- */
+.pagination .page-link {
+  color: var(--rb-primary-dark);
+}
+
+.pagination .active .page-link {
+  background-color: var(--rb-primary);
+  border-color: var(--rb-primary);
+  color: #fff;
+}
